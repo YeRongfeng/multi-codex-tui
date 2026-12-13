@@ -1,11 +1,11 @@
-﻿<#
+<#
 .SYNOPSIS
-    Windows 一键安装 / 更新 multi-codex 与 mcx (multi-codex-tui)
+    One-line Windows installer and updater for multi-codex and mcx (multi-codex-tui).
 .EXAMPLE
-    # 远程一行安装或更新（推荐）
+    # Remote one-line install or update (PowerShell 5.1 & 7+, no BOM)
     irm https://raw.githubusercontent.com/YeRongfeng/multi-codex-tui/main/install.ps1 | iex
 
-    # 本地克隆后安装或更新
+    # Local clone install or update
     .\install.ps1
     .\install.ps1 -Editable
     .\install.ps1 -Update
@@ -48,7 +48,7 @@ function Ensure-Uv {
     $localUv = Join-Path $HOME ".local\bin\uv.exe"
     if (Test-Path $localUv) { return $localUv }
 
-    Write-Step "未检测到 uv，正在安装 uv（用于隔离管理 multi-codex 与 mcx，不污染全局 Python）..."
+    Write-Step "uv not found; installing uv to manage multi-codex and mcx cleanly..."
     try {
         Invoke-RestMethod "https://astral.sh/uv/install.ps1" | Invoke-Expression
         Refresh-SessionPath
@@ -56,12 +56,12 @@ function Ensure-Uv {
         if ($uvCmd) { return $uvCmd.Source }
         if (Test-Path $localUv) { return $localUv }
     } catch {
-        Write-WarnMsg "自动安装 uv 失败：$($_.Exception.Message)"
+        Write-WarnMsg "Auto-install of uv failed: $($_.Exception.Message)"
     }
     return $null
 }
 
-# 判断是否处于本地源码仓库内运行
+# Detect whether running from a local git clone of multi-codex-tui
 $scriptDir = $null
 if ($PSScriptRoot) {
     $candidate = Join-Path $PSScriptRoot "pyproject.toml"
@@ -72,40 +72,40 @@ if ($PSScriptRoot) {
 
 $repoGitUrl = "git+https://github.com/$Repo.git@$Branch"
 if ($scriptDir -and $Update -and (Test-Path (Join-Path $scriptDir ".git"))) {
-    Write-Step "正在拉取最新源码（git pull --ff-only）..."
+    Write-Step "Pulling latest source (git pull --ff-only)..."
     git -C $scriptDir pull --ff-only
 }
 
 $uvBin = Ensure-Uv
 
 if ($uvBin) {
-    Write-Step "使用 uv: $uvBin"
+    Write-Step "Using uv: $uvBin"
 
     if (-not $SkipMultiCodex) {
-        Write-Step "安装 / 升级底层依赖 multi-codex..."
+        Write-Step "Installing / upgrading multi-codex..."
         & $uvBin tool install --upgrade multi-codex
         if ($LASTEXITCODE -ne 0) {
-            Write-WarnMsg "multi-codex 安装或升级返回退出码 $LASTEXITCODE，继续安装 mcx..."
+            Write-WarnMsg "multi-codex returned exit code $LASTEXITCODE; continuing with mcx..."
         }
     }
 
     if ($scriptDir) {
         if ($Editable) {
-            Write-Step "以可编辑模式安装本地 mcx: $scriptDir"
+            Write-Step "Installing local mcx in editable mode: $scriptDir"
             & $uvBin tool install --force --editable $scriptDir
         } else {
-            Write-Step "从本地源码安装 mcx: $scriptDir"
+            Write-Step "Installing mcx from local source: $scriptDir"
             & $uvBin tool install --force $scriptDir
         }
     } else {
-        Write-Step "从 GitHub 安装 / 更新 mcx: $repoGitUrl"
+        Write-Step "Installing / updating mcx from GitHub: $repoGitUrl"
         & $uvBin tool install --force --reinstall $repoGitUrl
     }
     if ($LASTEXITCODE -ne 0) {
-        throw "mcx 安装失败（exit $LASTEXITCODE）。如果 mcx 正在运行，请先按 q 关闭后重试。"
+        throw "mcx install failed (exit $LASTEXITCODE). If mcx is currently running, press q to exit and retry."
     }
 } else {
-    Write-WarnMsg "未找到 uv，回退使用 pipx / pip 安装..."
+    Write-WarnMsg "uv unavailable; falling back to pipx / pip..."
     $pipxCmd = Get-Command pipx -ErrorAction SilentlyContinue
     $pyCmd = Get-Command python -ErrorAction SilentlyContinue
     if ($pipxCmd) {
@@ -125,26 +125,26 @@ if ($uvBin) {
             & $pyCmd.Source -m pip install --user --upgrade $repoGitUrl
         }
     } else {
-        throw "未找到 uv、pipx 或 python，请先安装 Python 3.9+ 或 uv。"
+        throw "Neither uv, pipx, nor python was found. Please install Python 3.9+ or uv first."
     }
 }
 
-# 检查 ~/.local/bin 是否已加入用户 PATH
+# Ensure ~/.local/bin is in user PATH
 $localBin = Join-Path $HOME ".local\bin"
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if (($userPath -split ";") -notcontains $localBin) {
-    Write-Step "正在将 $localBin 加入当前用户 PATH..."
+    Write-Step "Adding $localBin to user PATH..."
     $newUserPath = if ($userPath) { "$userPath;$localBin" } else { $localBin }
     [Environment]::SetEnvironmentVariable("Path", $newUserPath, "User")
-    Write-WarnMsg "已更新用户 PATH；如当前终端识别不到 mcx，请重开一个新终端窗口。"
+    Write-WarnMsg "User PATH updated; open a new terminal if mcx is not recognized yet."
 }
 Refresh-SessionPath
 
 Write-Host ""
-$mcVer = try { (& multi-codex --version 2>&1) } catch { "(未检测到)" }
-$mcxVer = try { (& mcx --version 2>&1) } catch { "(请重开终端后运行 mcx --version)" }
-Write-Ok "安装完成！"
+$mcVer = try { (& multi-codex --version 2>&1) } catch { "(not detected)" }
+$mcxVer = try { (& mcx --version 2>&1) } catch { "(open a new terminal and run: mcx --version)" }
+Write-Ok "Installation complete!"
 Write-Host "  multi-codex : $mcVer"
 Write-Host "  mcx         : $mcxVer"
 Write-Host ""
-Write-Host "提示：请使用【普通权限】终端运行 `mcx`（避免管理员权限导致新建目录被桌面端拒绝访问）。" -ForegroundColor Gray
+Write-Host "Tip: Run 'mcx' in a NORMAL (non-Administrator) terminal so Codex Desktop can access ~/.cx." -ForegroundColor Gray

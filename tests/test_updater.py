@@ -83,3 +83,15 @@ def test_build_package_upgrade_commands() -> None:
     cmds_pipx = build_package_upgrade_commands(pipx_env, with_multi_codex=False)
     assert len(cmds_pipx) == 1
     assert cmds_pipx[0][:3] == ["/usr/bin/pipx", "install", "--force"]
+
+
+def test_install_scripts_encoding_safe_for_ps51_and_posix() -> None:
+    """防止回归：install.ps1 必须无 UTF-8 BOM 且纯 ASCII（确保 PS 5.1 irm|iex 与本地执行均零报错），install.sh 无 BOM 且 LF。"""
+    repo_root = Path(__file__).resolve().parents[1]
+    ps1_bytes = (repo_root / "install.ps1").read_bytes()
+    assert not ps1_bytes.startswith(b"\xef\xbb\xbf"), "install.ps1 must not have UTF-8 BOM (breaks PS 5.1 irm | iex)"
+    assert all(b < 128 for b in ps1_bytes), "install.ps1 must be pure ASCII (safe on GBK/CP936 PS 5.1)"
+
+    sh_bytes = (repo_root / "install.sh").read_bytes()
+    assert not sh_bytes.startswith(b"\xef\xbb\xbf"), "install.sh must not have UTF-8 BOM"
+    assert b"\r\n" not in sh_bytes, "install.sh must use LF line endings"

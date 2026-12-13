@@ -1,17 +1,25 @@
-/* MCX v0.3 · 主从双栏现代暗色终端工作台样式（80x24 窄屏与宽屏均无截断） */
+/* MCX v0.4 · 极简深炭现代终端工作台（Linear / Claude Code 风格，84x24 至宽屏零截断） */
 
 Screen {
-    background: #0d1117;
-    color: #e6edf3;
+    background: #090b10;
+    color: #d6deeb;
     layout: vertical;
+    scrollbar-background: #0d1017;
+    scrollbar-background-hover: #0d1017;
+    scrollbar-background-active: #0d1017;
+    scrollbar-color: #252e40;
+    scrollbar-color-hover: #3a4864;
+    scrollbar-color-active: #60a5fa;
+    scrollbar-size-vertical: 1;
+    scrollbar-size-horizontal: 1;
 }
 
-/* ==================== 极简单行顶栏 ==================== */
+/* ==================== 极简现代顶栏 ==================== */
 
 #top-bar {
-    height: 3;
-    background: #161b22;
-    border-bottom: solid #30363d;
+    height: 2;
+    background: #10131a;
+    border-bottom: solid #1f2636;
     padding: 0 2;
     layout: horizontal;
     align-vertical: middle;
@@ -19,67 +27,32 @@ Screen {
 
 #brand-title {
     width: auto;
-    color: #58a6ff;
+    height: 1;
+    padding: 0 1;
+    margin-right: 1;
+    background: #1a2740;
+    color: #7cc0ff;
     text-style: bold;
-    padding-right: 1;
 }
 
 #default-summary {
     width: 1fr;
-    color: #c9d1d9;
+    height: 1;
+    color: #b7c2d6;
     content-align-vertical: middle;
     overflow: hidden;
-}
-
-#platform-badge {
-    width: auto;
-    height: 1;
-    padding: 0 1;
-    margin-left: 1;
-    background: #21262d;
-    color: #8b949e;
-}
-
-#process-badge {
-    width: auto;
-    min-width: 12;
-    height: 1;
-    margin-left: 1;
-    padding: 0 1;
-    border: none;
-    background: #21262d;
-    color: #8b949e;
-}
-
-#process-badge.idle {
-    background: #132a1e;
-    color: #3fb950;
-}
-
-#process-badge.idle:hover {
-    background: #1b3b29;
-}
-
-#process-badge.busy {
-    background: #3b171b;
-    color: #ff7b72;
-    text-style: bold;
-}
-
-#process-badge.busy:hover {
-    background: #541d24;
 }
 
 #update-badge {
     display: none;
     width: auto;
-    min-width: 10;
+    min-width: 8;
     height: 1;
     margin-left: 1;
     padding: 0 1;
     border: none;
-    background: #132a1e;
-    color: #3fb950;
+    background: #0e2e22;
+    color: #34d399;
     text-style: bold;
 }
 
@@ -88,7 +61,71 @@ Screen {
 }
 
 #update-badge:hover {
-    background: #1f4d34;
+    background: #164836;
+    color: #ffffff;
+}
+
+#isolation-badge {
+    width: auto;
+    min-width: 9;
+    height: 1;
+    margin-left: 1;
+    padding: 0 1;
+    border: none;
+    background: #161c28;
+    color: #8b96ab;
+}
+
+#isolation-badge.ok {
+    background: #0d261e;
+    color: #34d399;
+}
+
+#isolation-badge.ok:hover {
+    background: #153c2f;
+    color: #a7f3d0;
+}
+
+#isolation-badge.conflict {
+    background: #38151a;
+    color: #f87171;
+    text-style: bold;
+}
+
+#isolation-badge.conflict:hover {
+    background: #521d24;
+    color: #ffffff;
+}
+
+#process-badge {
+    width: auto;
+    min-width: 8;
+    height: 1;
+    margin-left: 1;
+    padding: 0 1;
+    border: none;
+    background: #161c28;
+    color: #8b96ab;
+}
+
+#process-badge.idle {
+    background: #151b26;
+    color: #7d899e;
+}
+
+#process-badge.idle:hover {
+    background: #1f2736;
+    color: #d6deeb;
+}
+
+#process-badge.busy {
+    background: #38151a;
+    color: #f87171;
+    text-style: bold;
+}
+
+#process-badge.busy:hover {
+    background: #521d24;
     color: #ffffff;
 }
 
@@ -97,9 +134,9 @@ Screen {
 #warning-banner {
     display: none;
     height: auto;
-    background: #2b2111;
-    color: #f0b72f;
-    border-bottom: solid #9e6a03;
+    background: #271f0f;
+    color: #fbbf24;
+    border-bottom: solid #785513;
     padding: 0 2;
 }
 
@@ -108,9 +145,9 @@ Screen {
 }
 
 #warning-banner.severe {
-    background: #2d1619;
-    color: #ff7b72;
-    border-bottom: solid #da3633;
+    background: #2c1317;
+    color: #fca5a5;
+    border-bottom: solid #b91c1c;
 }
 
 /* ==================== 主从双栏工作区 ==================== */
@@ -121,226 +158,460 @@ Screen {
     padding: 1 2 0 2;
 }
 
+/* ---------- 左侧：筛选 + 双行账号卡片 ---------- */
+
 #sidebar {
-    width: 38%;
-    min-width: 32;
+    width: 40%;
+    min-width: 30;
     max-width: 48;
     height: 1fr;
-    margin-right: 1;
+    margin-right: 2;
     layout: vertical;
 }
 
-#sidebar-header {
+#sidebar-filter-row {
     height: 1;
-    color: #8b949e;
+    layout: horizontal;
+    margin-bottom: 1;
+}
+
+.filter-pill {
+    width: auto;
+    min-width: 4;
+    height: 1;
+    margin-right: 1;
+    padding: 0;
+    border: none;
+    background: #131823;
+    color: #7e8aa0;
+}
+
+.filter-pill:hover {
+    background: #1d2536;
+    color: #d6deeb;
+}
+
+.filter-pill.active {
+    background: #1d2e4c;
+    color: #7cc0ff;
     text-style: bold;
+}
+
+#filter-spacer {
+    width: 1fr;
+}
+
+#btn-toggle-search {
+    width: auto;
+    min-width: 3;
+    height: 1;
+    padding: 0;
+    border: none;
+    background: #131823;
+    color: #7e8aa0;
+}
+
+#btn-toggle-search:hover,
+#btn-toggle-search.active {
+    background: #1d2e4c;
+    color: #7cc0ff;
+}
+
+#search-input {
+    display: none;
+    height: 1;
+    border: none;
+    background: #151b26;
+    color: #f3f6fc;
     padding: 0 1;
-    margin-bottom: 0;
+    margin-bottom: 1;
 }
 
-#accounts-table {
+#search-input.visible {
+    display: block;
+}
+
+#search-input:focus {
+    background: #1a2335;
+}
+
+#accounts-list {
     height: 1fr;
-    background: #0d1117;
-    border: round #30363d;
+    background: #090b10;
+    border: none;
+    padding: 0;
 }
 
-#accounts-table:focus {
-    border: round #58a6ff;
+#accounts-list:focus {
+    background: #090b10;
 }
 
-DataTable > .datatable--header {
-    background: #161b22;
-    color: #8b949e;
-    text-style: bold;
+AccountListItem {
+    height: 2;
+    padding: 0 1;
+    margin-bottom: 1;
+    background: #11151f;
+    border-left: thick #1c2230;
 }
 
-DataTable > .datatable--cursor {
-    background: #1f3a5f;
-    color: #ffffff;
-    text-style: bold;
+AccountListItem.is-default {
+    border-left: thick #1d6b4c;
 }
 
-DataTable > .datatable--hover {
-    background: #16202e;
+AccountListItem:hover {
+    background: #171e2d;
+}
+
+#accounts-list > AccountListItem.--highlight {
+    background: #192439;
+    border-left: thick #60a5fa;
+}
+
+#accounts-list:focus > AccountListItem.--highlight {
+    background: #1c2a45;
+    border-left: thick #7cc0ff;
+}
+
+.account-card-body {
+    height: 2;
+    width: 100%;
+    padding: 0;
+}
+
+#empty-list-hint {
+    display: none;
+    height: 1fr;
+    background: #10131a;
+    color: #6e7b91;
+    content-align: center middle;
+    padding: 1 2;
+}
+
+#empty-list-hint.visible {
+    display: block;
 }
 
 #sidebar-actions {
-    height: 3;
+    height: 1;
     layout: horizontal;
     margin-top: 1;
 }
 
 #sidebar-actions Button {
     width: 1fr;
-    min-width: 10;
-    height: 3;
+    min-width: 8;
+    height: 1;
     margin-right: 1;
     padding: 0 1;
-    background: #21262d;
-    color: #e6edf3;
-    border: round #30363d;
+    border: none;
+    background: #161d2b;
+    color: #c8d3e6;
 }
 
 #sidebar-actions Button:last-of-type {
     margin-right: 0;
 }
 
-/* ==================== 右侧选中账号详情卡 ==================== */
+#sidebar-actions Button:hover,
+#sidebar-actions Button:focus {
+    background: #233049;
+    color: #ffffff;
+}
+
+#sidebar-actions Button.-primary {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+#sidebar-actions Button.-primary:hover,
+#sidebar-actions Button.-primary:focus {
+    background: #2563eb;
+}
+
+/* ---------- 右侧：分区详情卡与动态操作栏 ---------- */
 
 #detail-pane {
     width: 1fr;
     height: 1fr;
-    background: #131820;
-    border: round #30363d;
-    padding: 1 2 0 2;
+    background: #11151e;
+    border: round #1f2738;
+    padding: 0 2 0 2;
     layout: vertical;
 }
 
 #detail-header {
-    height: auto;
-    padding-bottom: 1;
-    border-bottom: solid #262c36;
+    height: 2;
+    border-bottom: solid #1e2536;
     margin-bottom: 1;
 }
 
 #detail-scroll {
     height: 1fr;
+    padding-right: 1;
 }
 
 #detail-body {
     height: auto;
-    color: #c9d1d9;
+    color: #cdd6e5;
 }
 
 #detail-actions {
     height: auto;
     padding-top: 1;
-    border-top: solid #262c36;
+    border-top: solid #1e2536;
 }
 
-.detail-btn-row {
+#primary-actions {
     height: 3;
     layout: horizontal;
-    margin-bottom: 0;
 }
 
-.detail-btn-row Button {
+#primary-actions Button {
     width: 1fr;
-    min-width: 10;
+    min-width: 8;
     height: 3;
     margin-right: 1;
-    padding: 0 1;
-    background: #21262d;
-    color: #e6edf3;
-    border: round #30363d;
+    padding: 0;
+    border: none;
+    background: #1b2230;
+    color: #dce4f2;
 }
 
-.detail-btn-row Button:last-of-type {
+#primary-actions Button:last-of-type {
     margin-right: 0;
 }
 
-/* ==================== 单行实时日志状态条 ==================== */
+#primary-actions Button:hover,
+#primary-actions Button:focus {
+    background: #263147;
+    color: #ffffff;
+}
+
+#primary-actions Button.hidden {
+    display: none;
+}
+
+#secondary-actions {
+    height: 1;
+    layout: horizontal;
+    margin-top: 1;
+}
+
+#secondary-actions Button {
+    width: 1fr;
+    min-width: 5;
+    height: 1;
+    margin-right: 1;
+    padding: 0;
+    border: none;
+    background: #161d2b;
+    color: #a6b3ca;
+}
+
+#secondary-actions Button:last-of-type {
+    margin-right: 0;
+}
+
+#secondary-actions Button:hover,
+#secondary-actions Button:focus {
+    background: #222d42;
+    color: #f3f6fc;
+}
+
+/* ==================== 极简实时日志状态条 ==================== */
 
 #log-strip {
     height: 1;
     width: 100%;
-    margin: 1 0 0 0;
+    margin-top: 1;
     padding: 0 1;
     border: none;
-    background: #0d1117;
-    color: #8b949e;
+    background: #0c0f15;
+    color: #6e7b91;
     content-align-horizontal: left;
     text-align: left;
 }
 
 #log-strip:hover {
-    background: #1b2230;
-    color: #c9d1d9;
+    background: #171e2b;
+    color: #cdd6e5;
 }
 
-/* ==================== 按钮交互与聚焦统一规范 ==================== */
+/* ==================== 通用现代扁平按钮规范 ==================== */
+
+Button {
+    border: none;
+    background: #1b2230;
+    color: #dce4f2;
+    min-width: 8;
+}
+
+Button:hover {
+    background: #263147;
+    color: #ffffff;
+}
 
 Button:focus {
     text-style: bold;
     background-tint: transparent;
 }
 
-#sidebar-actions Button:hover,
-.detail-btn-row Button:hover,
-.toolbox-grid Button:hover {
-    background: #2d3440;
-    border: round #58a6ff;
-}
-
-#sidebar-actions Button:focus,
-.detail-btn-row Button:focus,
-.toolbox-grid Button:focus {
-    background: #2b3340;
-    border: round #79c0ff;
+Button.-primary,
+#primary-actions Button.-primary {
+    background: #2563eb;
     color: #ffffff;
     text-style: bold;
 }
 
-Button.-primary {
-    background: #1f6feb;
-    color: #ffffff;
-    border: round #388bfd;
-}
-
 Button.-primary:hover,
-Button.-primary:focus {
-    background: #388bfd;
-    border: round #79c0ff;
+Button.-primary:focus,
+#primary-actions Button.-primary:hover,
+#primary-actions Button.-primary:focus {
+    background: #3b82f6;
+    color: #ffffff;
 }
 
-Button.-success {
-    background: #238636;
+Button.-success,
+#primary-actions Button.-success {
+    background: #158053;
     color: #ffffff;
-    border: round #3fb950;
+    text-style: bold;
 }
 
 Button.-success:hover,
-Button.-success:focus {
-    background: #2ea043;
-    border: round #56d364;
+Button.-success:focus,
+#primary-actions Button.-success:hover,
+#primary-actions Button.-success:focus {
+    background: #1d9f68;
+    color: #ffffff;
 }
 
 Button.-warning {
-    background: #9e6a03;
+    background: #b45309;
     color: #ffffff;
-    border: round #d29922;
+    text-style: bold;
+}
+
+Button.-warning:hover,
+Button.-warning:focus {
+    background: #d97706;
+    color: #ffffff;
 }
 
 Button.-error {
-    background: #b62324;
+    background: #b91c1c;
     color: #ffffff;
-    border: round #f85149;
+    text-style: bold;
 }
 
 Button.-error:hover,
 Button.-error:focus {
-    background: #da3633;
-    border: round #ff7b72;
+    background: #dc2626;
+    color: #ffffff;
 }
+
+/* ==================== 极简底栏 ==================== */
 
 Footer {
-    background: #161b22;
-    color: #8b949e;
+    background: #0d1017;
+    color: #7c889e;
 }
 
-/* ==================== 模态弹窗通用样式 ==================== */
+Footer > .footer--key {
+    background: #171f2e;
+    color: #7cc0ff;
+    text-style: bold;
+}
+
+Footer > .footer--description {
+    color: #98a4ba;
+}
+
+/* ==================== 表单输入控件统一美学 ==================== */
+
+Input {
+    background: #0d1118;
+    color: #f3f6fc;
+    border: solid #242d40;
+}
+
+Input:focus {
+    border: solid #60a5fa;
+    background: #101622;
+}
+
+Select > SelectCurrent {
+    background: #0d1118;
+    color: #e2e8f4;
+    border: solid #242d40;
+}
+
+Select:focus > SelectCurrent {
+    border: solid #60a5fa;
+}
+
+TextArea {
+    background: #0d1118;
+    color: #e2e8f4;
+    border: solid #242d40;
+}
+
+TextArea:focus {
+    border: solid #60a5fa;
+}
+
+DataTable {
+    background: #0d1118;
+    border: solid #202838;
+}
+
+DataTable > .datatable--header {
+    background: #141924;
+    color: #8b96ab;
+    text-style: bold;
+}
+
+DataTable > .datatable--cursor {
+    background: #1c2c47;
+    color: #ffffff;
+    text-style: bold;
+}
+
+DataTable > .datatable--hover {
+    background: #162033;
+}
+
+Tabs {
+    background: #11151e;
+}
+
+Tab {
+    color: #8b96ab;
+}
+
+Tab.-active {
+    color: #7cc0ff;
+    text-style: bold;
+}
+
+Underline > .underline--bar {
+    color: #60a5fa;
+    background: #202838;
+}
+
+/* ==================== 模态弹窗统一风格 ==================== */
 
 ModalScreen {
     align: center middle;
-    background: rgba(5, 8, 13, 0.78);
+    background: rgba(5, 7, 11, 0.80);
 }
 
 .modal-card {
     width: 82;
     max-width: 94%;
     max-height: 90%;
-    background: #161b22;
-    border: round #388bfd;
+    background: #141822;
+    border: round #2e3b54;
     padding: 1 2;
 }
 
@@ -350,20 +621,20 @@ ModalScreen {
 }
 
 .modal-card.compact {
-    width: 66;
+    width: 68;
     max-width: 92%;
 }
 
 .modal-title {
-    color: #58a6ff;
+    color: #f3f6fc;
     text-style: bold;
     padding-bottom: 1;
-    border-bottom: solid #30363d;
+    border-bottom: solid #232c3d;
     margin-bottom: 1;
 }
 
 .modal-subtitle {
-    color: #8b949e;
+    color: #8b96ab;
     margin-bottom: 1;
 }
 
@@ -373,13 +644,13 @@ ModalScreen {
 }
 
 .field-label {
-    color: #c9d1d9;
+    color: #cdd6e5;
     margin-top: 1;
     margin-bottom: 0;
 }
 
 .field-hint {
-    color: #8b949e;
+    color: #7e8aa0;
     margin-bottom: 0;
 }
 
@@ -401,15 +672,24 @@ ModalScreen {
     align-horizontal: right;
     margin-top: 1;
     padding-top: 1;
-    border-top: solid #30363d;
+    border-top: solid #232c3d;
 }
 
 .modal-footer Button {
     margin-left: 1;
     min-width: 12;
+    height: 3;
+    border: none;
 }
 
 /* 工具箱弹窗网格 */
+.toolbox-section {
+    color: #7cc0ff;
+    text-style: bold;
+    margin-top: 1;
+    margin-bottom: 0;
+}
+
 .toolbox-grid {
     layout: grid;
     grid-size: 2;
@@ -421,54 +701,58 @@ ModalScreen {
 .toolbox-grid Button {
     width: 100%;
     height: 3;
-    background: #21262d;
-    color: #e6edf3;
-    border: round #30363d;
+    border: none;
+    background: #1b2230;
+    color: #dce4f2;
+}
+
+.toolbox-grid Button:hover,
+.toolbox-grid Button:focus {
+    background: #263147;
+    color: #ffffff;
 }
 
 #full-log-view {
     height: 20;
     background: #0b0e14;
-    border: round #30363d;
+    border: solid #202838;
     padding: 0 1;
 }
 
 #paste-area {
     height: 5;
-    border: round #30363d;
-    background: #0d1117;
 }
 
 #probe-status {
     height: auto;
-    color: #8b949e;
+    color: #8b96ab;
     margin-top: 1;
 }
 
 #probe-status.ok {
-    color: #3fb950;
+    color: #34d399;
 }
 
 #probe-status.err {
-    color: #f85149;
+    color: #f87171;
 }
 
 #form-error {
     height: auto;
-    color: #ff7b72;
+    color: #fca5a5;
     margin-top: 1;
 }
 
 .code-preview {
     height: auto;
-    background: #0d1117;
-    border: round #30363d;
+    background: #0c0f16;
+    border: solid #202838;
     padding: 1;
     margin-bottom: 1;
 }
 
 .section-header {
-    color: #58a6ff;
+    color: #7cc0ff;
     text-style: bold;
     margin-top: 1;
 }
@@ -482,38 +766,34 @@ ModalScreen {
 
 .inline-switch-row Label {
     padding-left: 1;
-    color: #c9d1d9;
+    color: #cdd6e5;
 }
 
 .danger-zone {
-    border: round #da3633;
+    border: solid #7f1d1d;
     padding: 1;
     margin-top: 1;
-    background: #1f1215;
+    background: #1e1215;
 }
 
 #handoff-sessions-table {
     height: 8;
-    background: #0d1117;
-    border: round #30363d;
     margin-bottom: 1;
 }
 
 #handoff-preview {
     height: 10;
-    background: #0d1117;
-    border: round #30363d;
 }
 
 #handoff-meta {
     height: auto;
-    color: #3fb950;
+    color: #34d399;
     margin-bottom: 1;
 }
 
 Collapsible {
-    background: #121720;
-    border: round #30363d;
+    background: #11151e;
+    border: solid #222b3d;
     padding: 0 1;
     margin-bottom: 1;
 }
@@ -533,22 +813,19 @@ Collapsible {
 
 #adv-toml-area {
     height: 16;
-    border: round #30363d;
-    background: #0d1117;
     margin-top: 1;
 }
 
 #toml-check-status {
     height: auto;
-    color: #8b949e;
+    color: #8b96ab;
     margin-top: 1;
 }
 
 #toml-check-status.ok {
-    color: #3fb950;
+    color: #34d399;
 }
 
 #toml-check-status.err {
-    color: #f85149;
+    color: #f87171;
 }
-

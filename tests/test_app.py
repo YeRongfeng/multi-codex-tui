@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Sequence
 
 import pytest
-from textual.widgets import Button, DataTable, Input, Static, TextArea
+from textual.widgets import Button, Input, Static, TextArea
 
-from multi_codex_tui.app import MultiCodexApp
+from multi_codex_tui.app import AccountListItem, AccountListView, MultiCodexApp
 from multi_codex_tui.backend import CommandResult, DoctorCheckItem, DoctorReport, MultiCodexBackend
 from multi_codex_tui.desktop import DesktopAppInfo
 from multi_codex_tui.modals import (
@@ -169,9 +169,13 @@ async def test_tui_import_api_paste_switch_and_modals(tmp_path: Path, monkeypatc
 
     async with app.run_test(size=(130, 38)) as pilot:
         await pilot.pause(0.2)
-        table = app.query_one("#accounts-table", DataTable)
-        assert table.row_count == 1
+        acc_list = app.query_one("#accounts-list", AccountListView)
+        assert len(acc_list.query(AccountListItem)) == 1
         assert app.selected_account_name == "main"
+        # 默认选中 main（当前默认）时：隐藏「设为默认」，C 位「启桌面端」为 primary 主高亮，且展示「启 CLI」
+        assert app.query_one("#act-use", Button).has_class("hidden")
+        assert not app.query_one("#act-cli", Button).has_class("hidden")
+        assert app.query_one("#act-desktop", Button).variant == "primary"
 
         # 1. 点击「导入 API」按钮，验证弹窗打开并支持智能粘贴解析 + 保存
         await pilot.click("#act-import-api")
@@ -211,11 +215,41 @@ async def test_tui_import_api_paste_switch_and_modals(tmp_path: Path, monkeypatc
         await pilot.click("#btn-save")
         await pilot.pause(0.3)
 
-        # 验证保存后表格新增了 API 渠道 relay-x 且配置文件落盘
-        assert table.row_count == 2
+        # 验证保存后卡片列表新增了 API 渠道 relay-x 且配置文件落盘
+        assert len(acc_list.query(AccountListItem)) == 2
         assert app.selected_account_name == "relay-x"
         assert (tmp_path / ".cx" / "relay-x" / "config.toml").exists()
         assert (tmp_path / ".cx" / "relay-x" / "auth.json").exists()
+        # 选中非默认号时，主行动栏亮出「设为默认」
+        assert not app.query_one("#act-use", Button).has_class("hidden")
+
+        # 1.5 验证左侧类型筛选与即时搜索过滤
+        await pilot.click("#filter-api")
+        await pilot.pause(0.1)
+        assert len(acc_list.query(AccountListItem)) == 1
+        assert app.selected_account_name == "relay-x"
+
+        await pilot.click("#filter-sub")
+        await pilot.pause(0.1)
+        assert len(acc_list.query(AccountListItem)) == 1
+        assert app.selected_account_name == "main"
+
+        await pilot.click("#filter-all")
+        await pilot.pause(0.1)
+        assert len(acc_list.query(AccountListItem)) == 2
+
+        await pilot.press("slash")
+        await pilot.pause(0.05)
+        search_inp = app.query_one("#search-input", Input)
+        assert search_inp.has_class("visible")
+        search_inp.value = "relay"
+        await pilot.pause(0.1)
+        assert len(acc_list.query(AccountListItem)) == 1
+        assert app.selected_account_name == "relay-x"
+        await pilot.press("escape")
+        await pilot.pause(0.1)
+        assert not search_inp.has_class("visible")
+        assert len(acc_list.query(AccountListItem)) == 2
 
         # 2. 按 v 打开脱敏配置预览，确认绝不显示完整 API Key
         await pilot.press("v")
@@ -232,9 +266,10 @@ async def test_tui_import_api_paste_switch_and_modals(tmp_path: Path, monkeypatc
         await pilot.click("#act-use")
         await pilot.pause(0.3)
         assert backend.state["default_account"] == "relay-x"
+        assert app.query_one("#act-use", Button).has_class("hidden")
 
-        # 4. 打开 installation_id 对比弹窗与体检弹窗
-        await pilot.press("x")
+        # 4. 点击顶栏隔离胶囊直达 installation_id 对比弹窗，并按 d 打开体检弹窗
+        await pilot.click("#isolation-badge")
         await pilot.pause(0.1)
         assert isinstance(app.screen, InstallIdModal)
         await pilot.press("escape")
@@ -247,7 +282,7 @@ async def test_tui_import_api_paste_switch_and_modals(tmp_path: Path, monkeypatc
         await pilot.pause(0.1)
 
         # 5. 编辑 API 渠道时直接修改名称 relay-x -> relay-renamed（点击上下文按钮 #act-ctx-1）
-        assert str(app.query_one("#act-ctx-1", Button).label) == "编辑配置"
+        assert str(app.query_one("#act-ctx-1", Button).label) == "改配置"
         await pilot.click("#act-ctx-1")
         await pilot.pause(0.15)
         assert isinstance(app.screen, ApiProviderModal)
@@ -322,8 +357,16 @@ async def test_narrow_terminal_80x24_no_clipped_buttons_or_footer(
     async with app.run_test(size=(84, 24)) as pilot:
         await app.workers.wait_for_complete()
         await pilot.pause(0.15)
+        sidebar = app.query_one("#sidebar")
+        for btn in sidebar.query("Button"):
+            if not btn.display or btn.has_class("hidden"):
+                continue
+            assert btn.region.width > 0, f"sidebar button collapsed: {btn.id}"
+            assert btn.region.x + btn.region.width <= sidebar.region.x + sidebar.region.width, (
+                f"sidebar button clipped: {btn.id} {btn.region} vs {sidebar.region}"
+            )
         for btn in app.query("Button"):
-            if not btn.display:
+            if not btn.display or btn.has_class("hidden"):
                 continue
             assert btn.region.width > 0, f"button collapsed: {btn.id}"
             assert btn.region.x + btn.region.width <= 84, f"button overflow right: {btn.id} {btn.region}"
@@ -331,3 +374,77 @@ async def test_narrow_terminal_80x24_no_clipped_buttons_or_footer(
         # 确认底栏显示的绑定项精简到 <= 7 项
         shown_bindings = [b for b in app.BINDINGS if getattr(b, "show", True)]
         assert len(shown_bindings) <= 7
+
+
+@pytest.mark.asyncio
+async def test_linux_unmigrated_onboarding_and_cli_primary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """复现 Linux 首次安装且 ~/.codex 未迁移场景：验证预警条不吞字、一键迁移与 Linux 自动隐藏启桌面。"""
+    monkeypatch.setattr("multi_codex_tui.app.detect_codex_processes", lambda: [])
+    monkeypatch.setattr("multi_codex_tui.backend.detect_codex_processes", lambda: [])
+    monkeypatch.setattr(
+        "multi_codex_tui.app.check_for_updates",
+        lambda timeout=4.0: UpdateCheckResult(ok=True, current_version="0.4.0", has_update=False),
+    )
+    monkeypatch.setattr(
+        "multi_codex_tui.app.detect_desktop_app",
+        lambda: DesktopAppInfo(available=False, platform_kind="unsupported", summary="Linux CLI only"),
+    )
+
+    # 构造一个存在真实 ~/.codex 目录但尚无受管账号的初始环境
+    (tmp_path / ".codex").mkdir(parents=True, exist_ok=True)
+    backend = MockAppBackend(tmp_path)
+    backend.state["accounts"] = []
+    backend.state["default_account"] = None
+
+    orig_run_cli = backend.run_cli
+
+    def run_cli_with_migrate(args, *, timeout=30, redact_values=()):
+        cmd = list(args)
+        if cmd and cmd[0] == "migrate-default":
+            name = cmd[1] if len(cmd) > 1 else "main"
+            backend.state["accounts"] = [
+                {
+                    "name": name,
+                    "dir": str(backend.d_main),
+                    "dir_status": "ok",
+                    "proxy": "inherit",
+                    "shared": False,
+                    "shared_exclude": [],
+                    "last_used": None,
+                    "launcher": "ok",
+                    "credentials_store": "file",
+                    "env_keys": [],
+                    "login": {"type": "chatgpt", "email": "linux@example.com", "plan": "plus", "subscription": None},
+                }
+            ]
+            backend.state["default_account"] = name
+            return CommandResult(cmd, f"multi-codex migrate-default {name}", 0, f"migrated -> {name}\n", "")
+        return orig_run_cli(args, timeout=timeout, redact_values=redact_values)
+
+    backend.run_cli = run_cli_with_migrate  # type: ignore[method-assign]
+
+    app = MultiCodexApp(backend=backend)
+    async with app.run_test(size=(120, 32)) as pilot:
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.2)
+
+        # 预警条不应吞掉按键字母，且应出现「一键迁移 ~/.codex」主按钮
+        banner_text = str(app.query_one("#warning-banner", Static).render())
+        assert "按 m 打开" in banner_text
+        mig_btn = app.query_one("#act-migrate-now", Button)
+        assert not mig_btn.has_class("hidden")
+
+        # 点击一键迁移，迁移后进入正常界面且 Linux 自动隐藏「启桌面」、突出「启CLI」
+        await pilot.click("#act-migrate-now")
+        await pilot.pause(0.3)
+        await app.workers.wait_for_complete()
+        await pilot.pause(0.2)
+
+        assert backend.state["default_account"] == "main"
+        assert app.selected_account_name == "main"
+        assert app.query_one("#act-desktop", Button).has_class("hidden")
+        cli_btn = app.query_one("#act-cli", Button)
+        assert not cli_btn.has_class("hidden")
+        assert cli_btn.variant == "primary"

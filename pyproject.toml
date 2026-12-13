@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "multi-codex-tui"
-version = "0.3.0"
+version = "0.4.0"
 description = "Codex 特供版跨平台交互式多号与 API 渠道切换器（基于 multi-codex + Textual）"
 readme = "README.md"
 license = {text = "MIT"}

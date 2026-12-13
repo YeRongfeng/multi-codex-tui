@@ -115,27 +115,31 @@ class ToolboxModal(ModalScreen[Optional[str]]):
 
     def compose(self) -> ComposeResult:
         sel = self._selected
-        title = f"运维工具箱 · 当前选中: {sel.name}" if sel else "运维工具箱"
+        title = f"◆ 运维工具箱 · 当前选中: {sel.name}" if sel else "◆ 运维工具箱"
         with Vertical(classes="modal-card compact"):
             yield Label(title, classes="modal-title")
-            yield Static("点击任意工具立即执行（括号内为对应键盘直达快捷键）", classes="modal-subtitle")
+            yield Static("点击任意项立即执行（括号内为键盘直达快捷键）", classes="modal-subtitle")
             with VerticalScroll(classes="modal-scroll"):
+                yield Label("当前账号操作", classes="toolbox-section")
                 with Vertical(classes="toolbox-grid"):
-                    yield Button("编辑 API / 配置  [e]", id="tb-edit_api")
-                    yield Button("设置代理  [p]", id="tb-proxy")
-                    yield Button("ID 隔离全表对比  [x]", id="tb-ids")
-                    yield Button("脱敏查看配置  [v]", id="tb-config")
-                    yield Button("查看额度用量  [u]", id="tb-usage")
-                    yield Button("环境体检 Doctor  [d]", id="tb-doctor")
-                    yield Button("终端登录账号  [l]", id="tb-login")
-                    yield Button("启动隔离 CLI  [c]", id="tb-run_cli")
-                    yield Button("账号管理(改名/迁移/移除) [m]", id="tb-manage")
-                    yield Button("检测 / 关闭 Codex 进程  [k]", id="tb-kill", variant="error")
+                    yield Button("编辑配置 / API  (e)", id="tb-edit_api")
+                    yield Button("设置网络代理  (p)", id="tb-proxy")
+                    yield Button("脱敏查看配置  (v)", id="tb-config")
+                    yield Button("启动隔离 CLI  (c)", id="tb-run_cli")
+                    yield Button("终端登录账号  (l)", id="tb-login")
+                    yield Button("查看额度用量  (u)", id="tb-usage")
+                    yield Button("账号管理 (改名/移除)  (m)", id="tb-manage")
                     yield Button("打开当前账号目录", id="tb-open_dir")
-                    yield Button("查看完整命令日志  [L]", id="tb-logs")
+
+                yield Label("防关联与全局运维", classes="toolbox-section")
+                with Vertical(classes="toolbox-grid"):
+                    yield Button("ID 隔离全表对比  (x)", id="tb-ids")
+                    yield Button("环境体检 Doctor  (d)", id="tb-doctor")
+                    yield Button("检测 / 关闭进程  (k)", id="tb-kill", variant="error")
+                    yield Button("查看完整命令日志  (L)", id="tb-logs")
                     yield Button("检查并更新 MCX", id="tb-update", variant="primary")
             with Horizontal(classes="modal-footer"):
-                yield Button("关闭 (Esc)", id="tb-cancel", variant="primary")
+                yield Button("关闭 (Esc)", id="tb-cancel")
 
     def action_cancel(self) -> None:
         self.dismiss(None)
@@ -380,7 +384,7 @@ class DesktopLaunchModal(ModalScreen[Optional[DesktopLaunchChoice]]):
                 yield Static("")
                 if not self._info.available:
                     yield Static(
-                        "当前系统未检测到可用的 Codex 桌面端；你可以直接按 [c] 用该账号启动隔离 CLI。",
+                        "当前系统未检测到可用的 Codex 桌面端；你可以直接按 c 用该账号启动隔离 CLI。",
                         classes="field-hint",
                     )
                 elif is_win:

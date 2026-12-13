@@ -10,8 +10,8 @@ Codex 特供版跨平台多账号与 API 渠道切换器（人造 CC-Switch）�
 
 ## 核心特性
 
-- **主从双栏现代 TUI（鼠标 + 键盘全交互）**：支持单击看详情、双击切号、滚轮浏览与精简 7 键底栏，84×24 窄终端同样无截断，兼容 Windows（PowerShell / Windows Terminal）与 Linux / macOS / SSH。
-- **订阅号 + API 渠道彻底隔离**：每个 ChatGPT 订阅号与每个 API 中转渠道都拥有独立 `CODEX_HOME`（`~/.cx/<名称>`），`installation_id`、`auth.json` 和会话数据库完全隔离，内置 `installation_id` 全表冲突核对。
+- **现代双栏终端工作台（鼠标 + 键盘全交互）**：左侧升级为**双行账号卡片 + 分类筛选 + `/` 即时搜索**（一眼直看模型/域名或套餐/邮箱）；右侧采用 **Rich 网格真对齐分区卡片 + 彩色微标签芯片** 与**动态单主按钮操作栏**，84×24 窄终端同样无截断，兼容 Windows（PowerShell / Windows Terminal）与 Linux / macOS / SSH。
+- **订阅号 + API 渠道彻底隔离**：每个 ChatGPT 订阅号与每个 API 中转渠道都拥有独立 `CODEX_HOME`（`~/.cx/<名称>`），`installation_id`、`auth.json` 和会话数据库完全隔离；顶栏常驻可点击的 **`✓ 隔离正常`** 状态胶囊，冲突即时标红并直达全表对比。
 - **3 标签页 Codex 完整配置编辑器**：
   - 支持表单导入与**智能粘贴导入**（TOML / JSON / ENV 混贴自动解析并按域名防重名）。
   - 支持 `auth.json`、`experimental_bearer_token`（TOML 内嵌）、`env_key` 三种认证模式，且编辑订阅号时自动保护 OAuth `auth.json`。
@@ -80,6 +80,7 @@ mcx update --with-multi-codex  # 同时升级底层 multi-codex
 | `g` | 启动 Codex 桌面端（Windows 支持双目录隔离启动与标准切号启动） |
 | `h` | 无关联任务接力（清洗 `rollout-*.jsonl` + `git diff` → 一键复制并可选切号） |
 | `i` | 导入 API 渠道（支持完整 TOML / JSON / ENV 智能粘贴与测速拉模型） |
+| `/` | 打开/关闭左侧实时搜索（按名称、模型、域名、邮箱秒筛，`Esc` 清空收起） |
 | `o` | 打开运维工具箱（编辑配置、代理、ID 对比、脱敏预览、额度、体检、登录、CLI、管理、关进程、检查更新） |
 | `e` / `t` / `a` | 编辑配置 / API 测速 / 新建订阅号 |
 | `p` / `x` / `v` / `u` / `d` / `m` / `k` / `c` / `L` | 代理 / ID 对比 / 脱敏看配置 / 查额度 / 体检 / 账号管理 / 关进程 / 启 CLI / 完整日志 |

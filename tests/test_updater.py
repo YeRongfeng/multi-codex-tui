@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from multi_codex_tui import __version__
 from multi_codex_tui.updater import (
     InstallEnv,
     build_package_upgrade_commands,
@@ -61,7 +62,7 @@ def test_check_for_updates_detects_newer_version_and_new_commit(monkeypatch: pyt
     # 同版本号但 commit 不同时也能识别有新提交
     def fake_get_same_ver_new_sha(url: str, *, timeout: float = 5.0) -> str:
         if url.endswith("pyproject.toml"):
-            return '[project]\nversion = "0.3.0"\n'
+            return f'[project]\nversion = "{__version__}"\n'
         return json.dumps({"sha": "3333333abcdef", "commit": {"message": "fix: quick patch"}})
 
     monkeypatch.setattr("multi_codex_tui.updater._http_get_text", fake_get_same_ver_new_sha)

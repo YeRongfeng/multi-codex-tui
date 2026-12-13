@@ -786,7 +786,7 @@ class MultiCodexBackend:
             dup_text = "; ".join(" & ".join(g) for g in duplicates)
             warnings.append(f"多个账号登录了同一 ChatGPT 账号/工作区（{dup_text}），将共用额度")
         if not default_migrated and codex_default.exists() and not default_name:
-            warnings.append("~/.codex 尚未迁移为受管链接，按 [m] 打开「账号管理」执行 migrate-default 后即可一键切默认号")
+            warnings.append("~/.codex 尚未迁移为受管链接：点击右侧「一键迁移 ~/.codex」或按 m 打开账号管理即可完成初始化")
 
         return DashboardSnapshot(
             platform_name=current_platform_label(),
